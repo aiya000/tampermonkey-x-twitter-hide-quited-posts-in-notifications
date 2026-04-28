@@ -40,34 +40,57 @@
   }
 
   /**
-   * Scans the notifications feed and hides all quoted-post notifications.
-   * @param {HTMLElement} root
+   * Processes a single cellInnerDiv: hides it if it contains a quoted-post article.
+   * @param {HTMLElement} cell
    */
-  function processNotifications(root) {
-    const articles = root.querySelectorAll('article[data-testid="tweet"]')
-    articles.forEach(article => {
-      if (!(article instanceof HTMLElement)) {
-        return
-      }
-      if (isQuotedPostNotification(article)) {
-        hideNotification(article)
+  function processCell(cell) {
+    const article = cell.querySelector('article[data-testid="tweet"]')
+    if (article === null || !(article instanceof HTMLElement)) {
+      return
+    }
+    if (isQuotedPostNotification(article)) {
+      cell.style.display = 'none'
+    }
+  }
+
+  /**
+   * Processes a newly added DOM node by finding and evaluating any cellInnerDivs within it.
+   * @param {Node} node
+   */
+  function processAddedNode(node) {
+    if (!(node instanceof HTMLElement)) {
+      return
+    }
+    if (node.dataset.testid === 'cellInnerDiv') {
+      processCell(node)
+      return
+    }
+    node.querySelectorAll('[data-testid="cellInnerDiv"]').forEach(cell => {
+      if (cell instanceof HTMLElement) {
+        processCell(cell)
       }
     })
   }
 
-  /** @type {ReturnType<typeof setTimeout> | null} */
-  let throttle = null
+  /**
+   * Scans the notifications feed and hides all quoted-post notifications.
+   * Used for the initial pass on page load.
+   * @param {HTMLElement} root
+   */
+  function processAll(root) {
+    root.querySelectorAll('[data-testid="cellInnerDiv"]').forEach(cell => {
+      if (cell instanceof HTMLElement) {
+        processCell(cell)
+      }
+    })
+  }
 
-  const observer = new MutationObserver(() => {
-    if (throttle !== null) {
-      return
-    }
-    throttle = setTimeout(() => {
-      throttle = null
-      processNotifications(document.body)
-    }, 250)
+  const observer = new MutationObserver(mutations => {
+    mutations.forEach(mutation => {
+      mutation.addedNodes.forEach(processAddedNode)
+    })
   })
 
   observer.observe(document.body, { childList: true, subtree: true })
-  processNotifications(document.body)
+  processAll(document.body)
 })()
