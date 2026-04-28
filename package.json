@@ -1,6 +1,6 @@
 {
   "name": "tampermonkey-x-twitter-hide-quited-posts-in-notifications",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "X/Twitter の通知ページで引用ポスト通知を非表示にする Tampermonkey スクリプト",
   "main": "x-twitter-hide-quited-posts-in-notifications.js",
   "scripts": {
